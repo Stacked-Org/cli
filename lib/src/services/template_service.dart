@@ -20,6 +20,24 @@ import 'package:stacked_cli/src/templates/template_constants.dart';
 import 'package:stacked_cli/src/templates/template_helper.dart';
 import 'package:stacked_cli/src/templates/template_render_functions.dart';
 
+/// Whether a template file that belongs to the agent test loop should be
+/// skipped.
+///
+/// Journey and fixture templates of `create view`, `create service` and the
+/// like only make sense in projects that have `test/harness.dart`. The app
+/// template always writes its own.
+bool shouldSkipJourneyTemplate(
+  String relativeOutputPath,
+  String templateName,
+  bool harnessExists,
+) {
+  if (templateName == 'app') return false;
+  if (harnessExists) return false;
+
+  return relativeOutputPath.contains('test/behavior/') ||
+      relativeOutputPath.contains('test/fixtures/');
+}
+
 /// Given the data that points to templates it writes out those templates
 /// using the same file paths
 class TemplateService {
@@ -198,8 +216,20 @@ class TemplateService {
       (a, b) => b.relativeOutputPath.compareTo(a.relativeOutputPath),
     );
 
+    final harnessExists = File(
+      path.join(outputFolder ?? '', 'test', 'harness.dart'),
+    ).existsSync();
+
     for (var i = 0; i < template.templateFiles.length; i++) {
       final templateFile = template.templateFiles[i];
+
+      if (shouldSkipJourneyTemplate(
+        templateFile.relativeOutputPath,
+        templateName,
+        harnessExists,
+      )) {
+        continue;
+      }
 
       /// Replaces view content if [useBuilder] is true and always avoid to
       /// write v1 views.

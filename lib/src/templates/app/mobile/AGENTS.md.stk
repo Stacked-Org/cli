@@ -1,0 +1,37 @@
+# Agent guide
+
+This is a Flutter app built with the Stacked framework. Before changing code, read `.claude/skills/stacked/SKILL.md`. It explains the architecture, the CLI and how to verify your work without a device.
+
+If the app has no `test/harness.dart` or no `lib/stacked.introspection.dart` yet, or journeys can't boot it, follow `.claude/skills/stacked/existing-app.md` first.
+
+## Commands
+
+| What | Command |
+|---|---|
+| Scaffold a screen, service, dialog, sheet or widget (writes stubs to fill in) | `stacked create view <name>` (also `service`, `dialog`, `bottom_sheet`, `widget`) |
+| Regenerate locator, router, forms and introspection | `stacked generate` |
+| See the app's state, or drive it step by step | `stacked explore --compact -- @HomeViewModel <action> [json] ...` |
+| Run journey tests (no device) | `stacked test` |
+| Run every test: journeys, unit tests, goldens | `flutter test` |
+| Static checks | `flutter analyze` |
+| Add these docs and the test harness to an app that doesn't have them | `stacked skills --harness` |
+
+## Where things live
+
+- `lib/app/app.dart`: routes, services, dialogs and bottom sheets (`@StackedApp`)
+- `lib/ui/views/<name>/`: a View and its ViewModel
+- `lib/services/`: services, the only place for network, storage and platform calls
+- `test/behavior/`: journeys, the main verification for every feature. Shared steps go in `test/behavior/steps.dart`.
+- `test/fixtures/`: fake services and the named `Fixtures` sets
+- `test/harness.dart`: how journeys boot the app. It must set up the locator the way `main()` does.
+- `test/viewmodels/`, `test/services/`, `test/goldens/`: unit and golden tests
+- `.claude/skills/stacked/`: `SKILL.md` for building and testing, and `existing-app.md` for adding agent testing to an older app
+- Generated files (`*.locator.dart`, `*.router.dart`, `*.form.dart`, `lib/stacked.introspection.dart`): never edit them by hand
+
+## Done means
+
+1. `stacked test` passes, and every new or changed screen has a journey covering its main path.
+2. Edge cases that matter (errors, empty data, validation) have fixtures and journeys.
+3. `flutter test` passes for the whole project. Update goldens on purpose when a screen's look changed, and make sure no test uses a real network service.
+4. `flutter analyze` reports no new issues.
+5. No empty scaffolded test groups or `skip: true` journey stubs are left behind for the screens you built.

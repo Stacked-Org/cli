@@ -1,6 +1,6 @@
 name: stacked_cli
 description: The official dev tools for the Stacked Framework
-version: 1.15.8
+version: 2.0.0-beta.1
 homepage: https://stacked.filledstacks.com/docs/stacked-cli
 repository: https://github.com/FilledStacks/stacked/tree/master/packages/stacked_cli
 
@@ -20,6 +20,7 @@ dependencies:
   ansicolor: ^2.0.2
   xdg_directories: ^1.0.0
   pub_updater: ^0.6.0
+  pub_semver: ^2.1.4
   http: ^1.1.2
   hive: ^2.2.3
 

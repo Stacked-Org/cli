@@ -5,7 +5,10 @@ import 'package:args/command_runner.dart';
 import 'package:stacked_cli/src/commands/compile/compile_command.dart';
 import 'package:stacked_cli/src/commands/create/create_command.dart';
 import 'package:stacked_cli/src/commands/delete/delete_command.dart';
+import 'package:stacked_cli/src/commands/explore/explore_command.dart';
 import 'package:stacked_cli/src/commands/generate/generate_command.dart';
+import 'package:stacked_cli/src/commands/skills/skills_command.dart';
+import 'package:stacked_cli/src/commands/test/test_command.dart';
 import 'package:stacked_cli/src/commands/update/update_command.dart';
 import 'package:stacked_cli/src/constants/command_constants.dart';
 import 'package:stacked_cli/src/constants/message_constants.dart';
@@ -13,6 +16,10 @@ import 'package:stacked_cli/src/exceptions/invalid_stacked_structure_exception.d
 import 'package:stacked_cli/src/locator.dart';
 import 'package:stacked_cli/src/services/posthog_service.dart';
 import 'package:stacked_cli/src/services/pub_service.dart';
+
+/// Commands meant to be run by agents. They never prompt, and never print the
+/// update banner, so their output stays parseable.
+const _agentCommands = ['test', 'explore', 'skills'];
 
 Future<void> main(List<String> arguments) async {
   await setupLocator();
@@ -41,11 +48,17 @@ Future<void> main(List<String> arguments) async {
     ..addCommand(DeleteCommand())
     ..addCommand(CompileCommand())
     ..addCommand(GenerateCommand())
-    ..addCommand(UpdateCommand());
+    ..addCommand(UpdateCommand())
+    ..addCommand(TestCommand())
+    ..addCommand(ExploreCommand())
+    ..addCommand(SkillsCommand());
 
   try {
     final argResults = runner.parse(arguments);
-    await _handleFirstRun();
+
+    // Agent commands print plain text or JSON only: no prompts, no banners.
+    final isAgentCommand = _agentCommands.contains(argResults.command?.name);
+    if (!isAgentCommand) await _handleFirstRun();
 
     if (argResults[ksVersion]) {
       await _handleVersion();
@@ -56,7 +69,7 @@ Future<void> main(List<String> arguments) async {
     /// triggered twice
     // if (_handleAnalytics(argResults)) exit(0);
 
-    await _notifyNewVersionAvailable(arguments: arguments);
+    if (!isAgentCommand) await _notifyNewVersionAvailable(arguments: arguments);
 
     runner.run(arguments);
   } on InvalidStackedStructureException catch (e) {

@@ -107,5 +107,8 @@ const String kCommandHelpProjectPath = '''
 When path is provided, it will be considered the project directory instead of the current directory.
 ''';
 
-const String kCommandHelpNoTest = 
+const String kCommandHelpNoTest =
     'When provided, no test files will be generated for the created component.';
+
+const String kCommandHelpLocalPackages =
+    'Path to a folder with local checkouts of the Stacked repos (stacked, core, services, generator). Adds dependency_overrides so the new app uses them. For framework development.';

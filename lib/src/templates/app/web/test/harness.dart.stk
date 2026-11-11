@@ -1,0 +1,40 @@
+import 'package:flutter/painting.dart';
+import 'package:stacked_test/stacked_test.dart';
+import 'package:{{packageName}}/main.dart';
+import 'package:{{packageName}}/{{{relativeLocatorFilePath}}}';
+import 'package:{{packageName}}/{{{relativeRouterFilePath}}}';
+import 'package:{{packageName}}/{{{relativeDialogFilePath}}}';
+import 'package:{{packageName}}/{{{relativeBottomSheetFilePath}}}';
+import 'package:{{packageName}}/stacked.introspection.dart';
+
+export 'package:flutter_test/flutter_test.dart';
+export 'package:stacked_test/stacked_test.dart';
+
+/// How journeys boot this app. Fixtures are applied after setupLocator.
+final journeyConfig = JourneyConfig(
+  setupLocator: () => setupLocator(stackedRouter: stackedRouter),
+  setupUi: () {
+    setupDialogUi();
+    setupBottomSheetUi();
+    setupIntrospection();
+  },
+  app: () => const MainApp(),
+  // Web apps are mainly used on a desktop screen.
+  surfaceSize: const Size(1280, 800),
+  devicePixelRatio: 1.0,
+);
+
+/// Declares a journey: a test that drives this app through its ViewModels.
+void journey(
+  String description,
+  Future<void> Function() body, {
+  FixtureSet fixtures = FixtureSet.none,
+  bool skip = false,
+}) =>
+    stackedJourney(
+      description,
+      body,
+      config: journeyConfig,
+      fixtures: fixtures,
+      skip: skip,
+    );

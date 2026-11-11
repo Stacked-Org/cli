@@ -1,3 +1,19 @@
+## 2.0.0-beta.1 (2026-11-11)
+
+### Features
+
+* Beta installs follow the newest beta: `stacked update` installs it, and the update notice shows when one is out. Once the stable release is out, they move to it.
+* Adds `stacked explore`, which prints the focused screen's state and actions and drives the app step by step, with no device.
+* Adds `stacked test`, which runs journey tests and prints failures an agent can act on.
+* Adds `stacked skills [--harness] [--force]`, which adds the agent docs (and optionally the test harness and fixtures) to an existing app.
+* `stacked create app` (mobile and web) now includes `AGENTS.md`, `CLAUDE.md`, `.claude/skills/stacked/`, `test/harness.dart`, `test/fixtures/` and a sample journey, and depends on the beta packages.
+* `stacked create view` and `stacked create service` write a journey stub and a fake when the app has `test/harness.dart`.
+
+### Bug Fixes
+
+* A project without `stacked.json` no longer logs a missing-file error.
+* Web template: goldens moved to `test/goldens`, and deprecated `Matrix4` calls replaced.
+
 ## [1.15.8](https://github.com/Stacked-Org/cli/compare/v1.15.7...v1.15.8) (2026-09-20)
 
 

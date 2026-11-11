@@ -37,6 +37,7 @@ const String ksAppOrganization = 'org';
 const String ksAppPlatforms = 'platforms';
 const String ksProjectPath = 'project-path';
 const String ksNoTest = 'no-test';
+const String ksLocalPackages = 'local-packages';
 
 /// Source directories to format when no explicit file path is provided.
 const List<String> formatSourceDirectories = [

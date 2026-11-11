@@ -1,0 +1,27 @@
+import '../fixtures/fixtures.dart';
+import '../harness.dart';
+
+void main() {
+  journey('user increments the counter', () async {
+    await precondition('HomeViewModel');
+
+    await act(
+      'incrementCounter',
+      until: (n) => n.state['counterLabel'] == 'Counter is: 1',
+    );
+  }, fixtures: Fixtures.defaults);
+
+  // A second journey in the same file checks that nothing leaks between
+  // journeys, such as router state.
+  journey('user opens the dialog and dismisses it', () async {
+    await precondition('HomeViewModel');
+
+    await act('showDialog', until: (n) => n.overlay?['type'] == 'dialog');
+    expectOverlay({
+      'title': 'Stacked Rocks!',
+      'description': 'Give stacked 0 stars on Github',
+    });
+
+    await act('dismiss', until: (n) => n.name == 'HomeViewModel');
+  }, fixtures: Fixtures.defaults);
+}

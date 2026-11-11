@@ -152,6 +152,12 @@ class ConfigService {
         projectPath: projectPath,
       );
 
+      // A project without stacked.json is normal: the defaults apply.
+      if (configFilePath == null &&
+          !await _fileService.fileExists(filePath: configPath)) {
+        return;
+      }
+
       await loadConfig(configPath);
     } on ConfigFileNotFoundException catch (e, s) {
       if (e.shouldHaltCommand) rethrow;

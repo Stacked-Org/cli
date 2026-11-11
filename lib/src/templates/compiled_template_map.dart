@@ -8,8 +8,16 @@ Map<String, Map<String, StackedTemplate>> kCompiledStackedTemplates = {
     'web': StackedTemplate(
       templateFiles: [
         TemplateFile(
+            relativeOutputPath: kAppWebTemplateCLAUDEMdStkPath,
+            content: kAppWebTemplateCLAUDEMdStkContent,
+            fileType: FileType.text),
+        TemplateFile(
             relativeOutputPath: kAppWebTemplateStackedJsonStkPath,
             content: kAppWebTemplateStackedJsonStkContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppWebTemplateHomeJourneyTestPath,
+            content: kAppWebTemplateHomeJourneyTestContent,
             fileType: FileType.text),
         TemplateFile(
             relativeOutputPath: kAppWebTemplateUnknownViewmodelTestPath,
@@ -26,6 +34,14 @@ Map<String, Map<String, StackedTemplate>> kCompiledStackedTemplates = {
         TemplateFile(
             relativeOutputPath: kAppWebTemplateInfoAlertDialogModelTestPath,
             content: kAppWebTemplateInfoAlertDialogModelTestContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppWebTemplateHarnessPath,
+            content: kAppWebTemplateHarnessContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppWebTemplateFixturesPath,
+            content: kAppWebTemplateFixturesContent,
             fileType: FileType.text),
         TemplateFile(
             relativeOutputPath: kAppWebTemplateHomeViewGoldenTestPath,
@@ -51,6 +67,18 @@ Map<String, Map<String, StackedTemplate>> kCompiledStackedTemplates = {
             relativeOutputPath: kAppWebTemplateFaviconPngStkPath,
             content: kAppWebTemplateFaviconPngStkContent,
             fileType: FileType.image),
+        TemplateFile(
+            relativeOutputPath: kAppWebTemplateSKILLMdStkPath,
+            content: kAppWebTemplateSKILLMdStkContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppWebTemplateExistingAppMdStkPath,
+            content: kAppWebTemplateExistingAppMdStkContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppWebTemplateAGENTSMdStkPath,
+            content: kAppWebTemplateAGENTSMdStkContent,
+            fileType: FileType.text),
         TemplateFile(
             relativeOutputPath: kAppWebTemplateREADMEMdStkPath,
             content: kAppWebTemplateREADMEMdStkContent,
@@ -169,8 +197,16 @@ Map<String, Map<String, StackedTemplate>> kCompiledStackedTemplates = {
     'mobile': StackedTemplate(
       templateFiles: [
         TemplateFile(
+            relativeOutputPath: kAppMobileTemplateCLAUDEMdStkPath,
+            content: kAppMobileTemplateCLAUDEMdStkContent,
+            fileType: FileType.text),
+        TemplateFile(
             relativeOutputPath: kAppMobileTemplateStackedJsonStkPath,
             content: kAppMobileTemplateStackedJsonStkContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppMobileTemplateHomeJourneyTestPath,
+            content: kAppMobileTemplateHomeJourneyTestContent,
             fileType: FileType.text),
         TemplateFile(
             relativeOutputPath: kAppMobileTemplateHomeViewmodelTestPath,
@@ -185,12 +221,32 @@ Map<String, Map<String, StackedTemplate>> kCompiledStackedTemplates = {
             content: kAppMobileTemplateInfoAlertDialogModelTestContent,
             fileType: FileType.text),
         TemplateFile(
+            relativeOutputPath: kAppMobileTemplateHarnessPath,
+            content: kAppMobileTemplateHarnessContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppMobileTemplateFixturesPath,
+            content: kAppMobileTemplateFixturesContent,
+            fileType: FileType.text),
+        TemplateFile(
             relativeOutputPath: kAppMobileTemplateHomeViewGoldenTestPath,
             content: kAppMobileTemplateHomeViewGoldenTestContent,
             fileType: FileType.text),
         TemplateFile(
             relativeOutputPath: kAppMobileTemplateTestHelpersPath,
             content: kAppMobileTemplateTestHelpersContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppMobileTemplateSKILLMdStkPath,
+            content: kAppMobileTemplateSKILLMdStkContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppMobileTemplateExistingAppMdStkPath,
+            content: kAppMobileTemplateExistingAppMdStkContent,
+            fileType: FileType.text),
+        TemplateFile(
+            relativeOutputPath: kAppMobileTemplateAGENTSMdStkPath,
+            content: kAppMobileTemplateAGENTSMdStkContent,
             fileType: FileType.text),
         TemplateFile(
             relativeOutputPath: kAppMobileTemplateREADMEMdStkPath,
@@ -337,6 +393,10 @@ Map<String, Map<String, StackedTemplate>> kCompiledStackedTemplates = {
     'empty': StackedTemplate(
       templateFiles: [
         TemplateFile(
+            relativeOutputPath: kViewEmptyTemplateGenericJourneyTestPath,
+            content: kViewEmptyTemplateGenericJourneyTestContent,
+            fileType: FileType.text),
+        TemplateFile(
             relativeOutputPath: kViewEmptyTemplateGenericViewmodelTestPath,
             content: kViewEmptyTemplateGenericViewmodelTestContent,
             fileType: FileType.text),
@@ -428,6 +488,10 @@ Map<String, Map<String, StackedTemplate>> kCompiledStackedTemplates = {
   'service': {
     'empty': StackedTemplate(
       templateFiles: [
+        TemplateFile(
+            relativeOutputPath: kServiceEmptyTemplateGenericServiceFixturePath,
+            content: kServiceEmptyTemplateGenericServiceFixtureContent,
+            fileType: FileType.text),
         TemplateFile(
             relativeOutputPath: kServiceEmptyTemplateGenericServiceTestPath,
             content: kServiceEmptyTemplateGenericServiceTestContent,

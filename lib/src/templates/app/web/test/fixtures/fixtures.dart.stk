@@ -1,0 +1,17 @@
+import 'package:stacked_test/stacked_test.dart';
+
+/// Named fixture sets for journeys and `stacked explore --fixtures`.
+///
+/// Add a fake for every service that talks to the network or the platform.
+/// Write each set as a getter so every journey gets fresh fakes:
+///
+/// ```dart
+/// static FixtureSet get signedOut => FixtureSet([
+///       fixture<AuthService>(FakeAuthService()),
+///     ], name: 'signedOut');
+/// ```
+class Fixtures {
+  Fixtures._();
+
+  static const defaults = FixtureSet([], name: 'defaults');
+}

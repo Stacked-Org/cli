@@ -3,6 +3,7 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'dart:async' as _i6;
 import 'dart:io' as _i2;
 import 'dart:typed_data' as _i7;
@@ -1726,10 +1727,12 @@ class MockProcessService extends _i1.Mock implements _i17.ProcessService {
       ) as _i6.Future<void>);
 
   @override
-  _i6.Future<void> runPubGlobalActivate() => (super.noSuchMethod(
+  _i6.Future<void> runPubGlobalActivate({String? version}) =>
+      (super.noSuchMethod(
         Invocation.method(
           #runPubGlobalActivate,
           [],
+          {#version: version},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
@@ -2095,6 +2098,16 @@ class MockPubService extends _i1.Mock implements _i19.PubService {
         returnValue: _i6.Future<bool>.value(false),
         returnValueForMissingStub: _i6.Future<bool>.value(false),
       ) as _i6.Future<bool>);
+
+  @override
+  _i6.Future<String?> getUpdateVersion() => (super.noSuchMethod(
+        Invocation.method(
+          #getUpdateVersion,
+          [],
+        ),
+        returnValue: _i6.Future<String?>.value(),
+        returnValueForMissingStub: _i6.Future<String?>.value(),
+      ) as _i6.Future<String?>);
 
   @override
   _i6.Future<_i2.ProcessResult> update() => (super.noSuchMethod(

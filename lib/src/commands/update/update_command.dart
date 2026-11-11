@@ -24,7 +24,11 @@ class UpdateCommand extends Command {
     try {
       if (await _pubService.hasLatestVersion()) return;
 
-      await _processService.runPubGlobalActivate();
+      // A beta install updates to the newest beta (or the stable release
+      // after it). A stable install takes pub's default, the latest stable.
+      await _processService.runPubGlobalActivate(
+        version: await _pubService.getUpdateVersion(),
+      );
       await _analyticsService.updateCliEvent();
     } catch (e, s) {
       _log.error(message: e.toString());

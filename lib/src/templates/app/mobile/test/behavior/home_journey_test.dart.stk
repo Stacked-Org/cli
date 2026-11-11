@@ -1,0 +1,21 @@
+import '../fixtures/fixtures.dart';
+import '../harness.dart';
+
+void main() {
+  journey('user increments the counter and sees it in the dialog', () async {
+    await precondition('HomeViewModel');
+
+    await act(
+      'incrementCounter',
+      until: (n) => n.state['counterLabel'] == 'Counter is: 1',
+    );
+
+    await act('showDialog', until: (n) => n.overlay?['type'] == 'dialog');
+    expectOverlay({
+      'title': 'Stacked Rocks!',
+      'description': 'Give stacked 1 stars on Github',
+    });
+
+    await act('dismiss', until: (n) => n.name == 'HomeViewModel');
+  }, fixtures: Fixtures.defaults);
+}

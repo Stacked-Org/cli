@@ -1,0 +1,9 @@
+import '../harness.dart';
+
+void main() {
+  journey('user opens {{viewName}}: describe what they do and see', () async {
+    // Reach {{viewName}} from the start screen, then drive it:
+    // await precondition('{{viewModelName}}');
+    // await act('someAction', until: (n) => ...);
+  }, skip: true);
+}

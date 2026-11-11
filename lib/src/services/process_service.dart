@@ -119,10 +119,10 @@ class ProcessService {
   }
 
   /// It runs the `dart pub global activate` command in the app's directory
-  Future<void> runPubGlobalActivate() async {
+  Future<void> runPubGlobalActivate({String? version}) async {
     await _runProcess(
       programName: ksDart,
-      arguments: pubGlobalActivateArguments,
+      arguments: [...pubGlobalActivateArguments, if (version != null) version],
     );
   }
 

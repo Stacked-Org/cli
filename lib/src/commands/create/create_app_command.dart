@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:path/path.dart' as p;
 import 'package:stacked_cli/src/constants/command_constants.dart';
 import 'package:stacked_cli/src/constants/config_constants.dart';
 import 'package:stacked_cli/src/constants/message_constants.dart';
@@ -9,12 +10,34 @@ import 'package:stacked_cli/src/locator.dart';
 import 'package:stacked_cli/src/services/colorized_log_service.dart';
 import 'package:stacked_cli/src/services/config_service.dart';
 import 'package:stacked_cli/src/services/file_service.dart';
+import 'package:stacked_cli/src/services/flutter_test_service.dart';
 import 'package:stacked_cli/src/services/posthog_service.dart';
 import 'package:stacked_cli/src/services/process_service.dart';
 import 'package:stacked_cli/src/services/template_service.dart';
 import 'package:stacked_cli/src/templates/compiled_constants.dart';
 import 'package:stacked_cli/src/templates/template_constants.dart';
 import 'package:stacked_cli/src/templates/template_helper.dart';
+
+/// The `dependency_overrides` block that points a new app at local checkouts
+/// of the Stacked repos in [workspace].
+String localPackagesOverrides(String workspace) {
+  final ws = p.normalize(p.absolute(workspace));
+  return '''
+
+# Local Stacked checkouts (stacked create app --local-packages)
+dependency_overrides:
+  stacked:
+    path: $ws/stacked
+  stacked_shared:
+    path: $ws/core
+  stacked_services:
+    path: $ws/services
+  stacked_generator:
+    path: $ws/generator
+  stacked_test:
+    path: $ws/core/packages/stacked_test
+''';
+}
 
 class CreateAppCommand extends Command {
   final _analyticsService = locator<PosthogService>();
@@ -70,6 +93,11 @@ class CreateAppCommand extends Command {
         abbr: 'l',
         help: kCommandHelpLineLength,
         valueHelp: '80',
+      )
+      ..addOption(
+        ksLocalPackages,
+        help: kCommandHelpLocalPackages,
+        valueHelp: 'workspace dir',
       );
   }
 
@@ -79,6 +107,17 @@ class CreateAppCommand extends Command {
       await _configService.findAndLoadConfigFile(
         configFilePath: argResults![ksConfigPath],
       );
+
+      final localPackages = argResults![ksLocalPackages] as String?;
+      if (localPackages != null &&
+          !File(p.join(localPackages, 'stacked', 'pubspec.yaml'))
+              .existsSync()) {
+        _log.error(
+          message:
+              'Could not find $localPackages/stacked/pubspec.yaml. --local-packages must point to a folder that holds checkouts of the Stacked repos.',
+        );
+        exit(64);
+      }
 
       final workingDirectory = argResults!.rest.first;
       final appName = workingDirectory.split('/').last;
@@ -108,10 +147,17 @@ class CreateAppCommand extends Command {
       );
 
       _replaceConfigFile(appName: workingDirectory);
+      if (localPackages != null) {
+        File(p.join(workingDirectory, 'pubspec.yaml')).writeAsStringSync(
+          localPackagesOverrides(localPackages),
+          mode: FileMode.append,
+        );
+      }
       await _processService.runPubGet(appName: workingDirectory);
       await _processService.runBuildRunner(workingDirectory: workingDirectory);
       await _processService.runFormat(appName: workingDirectory);
       await _clean(workingDirectory: workingDirectory);
+      await _generateGoldens(workingDirectory: workingDirectory);
       await _analyticsService.createAppEvent(
         name: appName,
         arguments: argResults!.arguments,
@@ -123,6 +169,26 @@ class CreateAppCommand extends Command {
         message: e.toString(),
         stackTrace: s.toString(),
       ));
+    }
+  }
+
+  /// Creates the baseline images for the template's golden tests, so that
+  /// `flutter test` passes in a freshly created app.
+  Future<void> _generateGoldens({required String workingDirectory}) async {
+    if (!Directory(p.join(workingDirectory, 'test', 'goldens')).existsSync()) {
+      return;
+    }
+
+    _log.stackedOutput(message: 'Creating golden test baselines ...');
+    final report = await locator<FlutterTestService>().run(
+      ['--update-goldens', 'test/goldens'],
+      workingDirectory: workingDirectory,
+    );
+    if (!report.success) {
+      _log.warn(
+        message: 'Could not create golden baselines. Run this in the app: '
+            'flutter test --update-goldens test/goldens',
+      );
     }
   }
 

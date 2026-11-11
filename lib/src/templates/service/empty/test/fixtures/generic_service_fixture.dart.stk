@@ -1,0 +1,8 @@
+import 'package:{{packageName}}/services/{{serviceFilename}}';
+
+/// Journey fixture for {{serviceName}}. Implement only what your journeys use;
+/// anything else throws when called.
+class Fake{{serviceName}} implements {{serviceName}} {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

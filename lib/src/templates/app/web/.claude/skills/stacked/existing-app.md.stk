@@ -1,0 +1,251 @@
+# Adding agent testing to an existing Stacked app
+
+Read this when the app was built before Stacked had agent testing, which means it has no `test/harness.dart` or no `lib/stacked.introspection.dart`. Also read it when journeys can't boot the app. Once the steps are done, `SKILL.md` covers day-to-day building and testing.
+
+Work through the steps in order. Each ends with a check. You can adopt one screen at a time: one passing journey on the most important path is useful by itself, and screens without journeys keep working as before.
+
+You've probably already run `stacked skills --harness`, since that's what wrote this file. That's fine. The order only matters for `stacked generate` in step 3, which needs steps 1 and 2 done first.
+
+You don't need to convert views to `StackedView` to drive them. Pages that build their own `ViewModelBuilder` can be focused and driven as they are.
+
+Upgrading changes nothing the app relies on:
+- Release builds are unchanged.
+- No public API was removed.
+- Existing unit tests, widget tests and mockito mocks keep working.
+
+## 1. Use Stacked versions that support agent testing
+
+`stacked`, `stacked_services` and `stacked_generator` must be versions that include introspection. `stacked_shared` comes in through them. These are beta releases for now:
+
+```yaml
+dependencies:
+  stacked: ^3.6.0-beta.1
+  stacked_services: ^1.7.0-beta.1
+
+dev_dependencies:
+  stacked_generator: ^2.1.0-beta.1
+```
+
+Then run `flutter pub get`. Pub prefers stable versions, so it only picks these betas when the constraints name them. Write them exactly as above. `flutter pub upgrade` moves them to the stable releases once those are out.
+
+`stacked_generator` 2.x needs Dart 3.9 or newer (Flutter 3.35 or newer). An app still on `stacked_generator` 1.x may also need newer versions of its other code generators, such as `build_runner`, `mockito`, `freezed` or `json_serializable`. If `flutter pub get` fails on one of them, raise its constraint to the latest version and run it again.
+
+To use local checkouts of the Stacked repos instead of published versions, add `dependency_overrides`. The repo folders don't all match the package names. If you don't know where the checkouts are, ask the user.
+
+```yaml
+dependency_overrides:
+  stacked:
+    path: <checkouts>/stacked
+  stacked_shared:
+    path: <checkouts>/core
+  stacked_services:
+    path: <checkouts>/services
+  stacked_generator:
+    path: <checkouts>/generator
+  stacked_test:
+    path: <checkouts>/core/packages/stacked_test
+```
+
+**Check the Dart SDK constraint too.** The lower bound of `environment: sdk:` in `pubspec.yaml` sets the Dart language version for the app's own code, tests included. With a lower bound below 3.0 (`'>=2.17.0 <3.0.0'`), tests can't use Dart 3 syntax such as class modifiers, records or patterns. `stacked generate` then fails with errors like `This requires the 'class-modifiers' language feature`. The files Stacked generates avoid Dart 3 syntax. If you want it in your tests, raise the lower bound to `3.0.0` (`'>=3.0.0 <4.0.0'`) and run `flutter pub get`. That usually needs no other changes in an app that already builds with a current Flutter. Run `flutter analyze` afterwards to confirm.
+
+**Check:** after step 3, `lib/stacked.introspection.dart` exists. If it doesn't, the generator is too old.
+
+## 2. Add stacked_test
+
+```yaml
+dev_dependencies:
+  stacked_test: ^0.1.0-beta.1
+```
+
+Then run `flutter pub get`.
+
+## 3. Regenerate
+
+Run `stacked generate`. It writes `lib/stacked.introspection.dart` next to the other generated files. Commit that file like the others.
+
+Read the bottom of the file. Each `// Skipped` line names a ViewModel that agents can't drive by name:
+
+| Reason | Fix, if agents need that screen |
+|---|---|
+| private ViewModels are not supported | Make the class public. |
+| generic ViewModels are not supported | Add a concrete subclass, or remove the type parameter. |
+| its library is not importable | Move the class into a file under `lib/`. |
+
+Abstract base classes are left out without a comment. Only fix the screens you're about to drive. Skipped ViewModels keep working in the app.
+
+**Check:** the ViewModels of the screens you care about are in the file.
+
+## 4. Add the agent docs and test scaffolding
+
+Run `stacked skills --harness`. It writes:
+- `AGENTS.md` and `CLAUDE.md`
+- `.claude/skills/stacked/SKILL.md` and this file
+- `test/harness.dart` and `test/fixtures/fixtures.dart`
+- `test/behavior/`
+
+Existing files are kept. `--force` overwrites the docs, but never the harness or fixtures.
+
+From now on, `stacked create view` and `stacked create service` also write a journey stub and a fake, because the project has a harness.
+
+## 5. Match `test/harness.dart` to the app
+
+The harness is written for the current app template, with `const MainApp()` and `setupLocator()`. Expect to change both in an older app. Open `lib/main.dart` and the `@StackedApp` annotation in `lib/app/app.dart`, then fix each part of the harness to match:
+
+| Harness part | What to look for in the app | Fix |
+|---|---|---|
+| `app: () => const MainApp()` | The widget `main()` passes to `runApp` | Use that class, such as `const MyApp()`. If `main()` builds it with arguments, build it the same way here. |
+| `setupLocator: () => setupLocator()` | `locatorSetupName` in `@StackedApp`, and the arguments `main()` passes | Call the same function with the same arguments, such as `setupExampleLocator(environment: Environment.dev)`. Without the same environment, services registered only for it are missing. `Environment` needs `import 'package:stacked_shared/stacked_shared.dart';`. |
+| Router v2 apps (`MaterialApp.router`, `RouterService`) | `main()` calls `setupLocator(stackedRouter: stackedRouter)` | Pass `stackedRouter` the same way, and import the generated router file. |
+| `setupDialogUi()` and `setupBottomSheetUi()` | Whether `app.dialogs.dart` and `app.bottomsheets.dart` exist, and what `main()` calls | Call what `main()` calls. Remove the calls and imports for files the app doesn't have. |
+| `setupIntrospection()` | | Always keep it. |
+| Imports of generated files | Where the app keeps them (set in `stacked.json`) | Fix the paths. |
+
+`main()` doesn't run in journeys. The harness only calls `setupLocator`, then `setupUi`, then builds `app`. So:
+- **Setup the UI needs:** if `main()` does setup the widgets depend on, such as theme managers, localization or responsive config, do it in `setupUi`.
+- **Setup before the locator:** do it inside the harness's `setupLocator` function, before calling the app's own. `SharedPreferences.setMockInitialValues({})` is one example.
+- **Platform and network setup:** skip it. That covers `Firebase.initializeApp()`, crash reporting and analytics. Fake the services that need it instead (step 7).
+
+**Check:** `flutter analyze test/harness.dart` reports no errors.
+
+## 6. Boot the app
+
+Find the initial route in `@StackedApp` (`initial: true`) and its ViewModel. Then run:
+
+```
+stacked explore --compact -- @StartupViewModel
+```
+
+Use your app's first ViewModel in place of `StartupViewModel`. Read what comes back:
+
+| You see | Cause | Fix |
+|---|---|---|
+| An `"ok":true` line showing the first screen, then `{"done":true,"ok":true,...}` | It boots | Go to step 7 for the services the next screens use. |
+| `MissingPluginException` | A plugin was called with no fake in place | Fake the service that calls it (step 7). If the call happens inside `setupLocator` itself, see "Plugins called inside setupLocator" below. |
+| A non-empty `networkBlocked` | A service made a real request | Fake that service (step 7). |
+| `... is not registered inside GetIt` | The harness passes a different environment or setup function than `main()` | Fix step 5. |
+| A timeout before the first screen | The startup ViewModel waits for something `main()` set up, or a future that never completes | Fake the service it waits for. |
+| A timeout waiting for `@X`, while the boot line shows a different ViewModel | X isn't on the first screen, or X was skipped | Start from the ViewModel the boot line shows and navigate to X with actions, one screen at a time: `@HomeViewModel openSettings @SettingsViewModel openProfile @ProfileViewModel`. Find the path by searching the app for the navigation calls that lead to X. Also check that X is in `lib/stacked.introspection.dart`. |
+| `This requires the 'class-modifiers' language feature` during `stacked generate` | The SDK constraint is below 3.0 and a test uses Dart 3 syntax | See the SDK note in step 1. |
+| `No introspection generated for X` | X is missing from `lib/stacked.introspection.dart` | Run `stacked generate`, then check the `// Skipped` lines (step 3). |
+| `{"\$threw": "..."}` as a state value | A getter threw, often because it depends on setup from `main()` | See "Public getters are read after every step" below. |
+
+### Plugins called inside setupLocator
+
+Fixtures replace services *after* `setupLocator` runs. A service that calls a plugin while it's being registered fails before any fake can replace it. That happens with:
+- an `InitializableSingleton` whose `init()` calls a plugin
+- a `Presolve` or `resolveUsing:` that awaits something like `SharedPreferences.getInstance()`
+- a `Singleton` (eager) whose constructor calls a plugin
+
+Fixes, best first:
+1. Make it a `LazySingleton`, and move the plugin call out of the constructor into a method that the startup ViewModel calls.
+2. In the harness's `setupLocator` function, set up the plugin's test double before calling the app's setup. For example, `SharedPreferences.setMockInitialValues({})`.
+3. Register the service only in the environments the app uses, such as `environments: {Environment.dev, Environment.prod}`. Pass a different environment from the harness, and supply the service through a fixture. A fixture registers its type even when the locator didn't.
+
+### Eager singletons hold real services
+
+A `Singleton(...)` registration is created inside `setupLocator`, before fixtures apply. If it reads other services in its fields or constructor (`final _api = locator<ApiService>();`), it keeps the real ones even after a fixture replaces them. Fix it in one of two ways:
+- Fake the singleton itself.
+- Make it a `LazySingleton`, so it's created after fixtures apply.
+
+`LazySingleton` and `Factory` registrations, and ViewModels created by views, resolve services after fixtures apply. They get the fakes.
+
+## 7. Fake the services that touch the network or the platform
+
+Fake every service from step 6, plus every service the screens you'll drive use that does any of these:
+- HTTP or GraphQL calls (http, dio)
+- Firebase
+- local storage (SharedPreferences, secure storage, databases)
+- location, permissions or the camera
+- analytics or crash reporting
+- any other plugin
+
+How to fake them:
+- **A fake is a plain class** that implements the service, in `test/fixtures/<name>_service_fixture.dart`. Give it constructor options for the cases you need, such as the data to return or the error to throw. Give it a recording list when a journey must prove a call did or didn't happen.
+- **Register it in a named set** in `test/fixtures/fixtures.dart`. Write sets as getters so each journey gets fresh fakes. Use `fixtures: Fixtures.x` in journeys and `--fixtures Fixtures.x` with explore. `Fixtures.a.merge(Fixtures.b)` combines two sets, and `b` wins for types in both.
+- **Pass the set every time.** A journey or explore run without a set gets no fakes, even for a set named `defaults`. When every path needs a fake, such as a clock service, put it in `Fixtures.defaults`. Pass `fixtures: Fixtures.defaults` to each journey, and build the other sets from it with `merge`.
+- **The type argument of `fixture<T>()` must be the registered type.** If the app registers `LazySingleton(classType: FirebaseAuthService, asType: AuthService)`, use `fixture<AuthService>(...)`.
+- **Fixtures only replace the unnamed registration of a type.** A service registered with `instanceName:` can't be replaced yet. Leave it if it does no I/O. Otherwise, register the I/O part as its own unnamed service.
+- **Mockito mocks are for unit tests only.** The mocks in `test/helpers/test_helpers.dart` stay there. Don't use them in journeys.
+
+Also fake services that run an endless timer, such as a ticking clock, polling, or a stream built on a repeating `Future.delayed`. A journey fails with `A Timer is still pending even after the widget tree was disposed` when one is left running, even though it makes no network call. Explore doesn't report this, so you only see it when you run the journey.
+
+**Check:** `stacked explore --compact --fixtures Fixtures.<set> -- @FirstViewModel <actions to reach the screen>` ends with `"ok":true` and an empty `networkBlocked`.
+
+## 8. Write the first journey
+
+1. Pick the path through the app that matters most.
+2. Write it in `test/behavior/<feature>_journey_test.dart`, following the Journeys section of `SKILL.md`.
+3. If several journeys start the same way, put those steps in `test/behavior/steps.dart`.
+4. Run `stacked test` until it passes.
+5. Run `flutter test` to check the existing suite still passes.
+
+**Check:** `stacked test` and `flutter test` both pass, and `flutter analyze` reports no new issues.
+
+## 9. Make screens drivable as you touch them
+
+Agents can only read public ViewModel getters and fields, and call public ViewModel methods. Look for these patterns in a screen's view and move them into its ViewModel:
+
+| In the view | Move to |
+|---|---|
+| Reading `controller.text` from a `TextEditingController` on submit | `onChanged: viewModel.setEmail` and a `void setEmail(String value)` method. With `@FormView`, each text, dropdown and date field already becomes a `setX(value)` action. |
+| Validation in `onPressed` or in a `validator:` | A ViewModel method that sets error fields, which the view shows |
+| A form view's button calling `validateFormFields(viewModel)` and then navigating | A ViewModel `submit()` that calls `validateForm()`, checks `isFormValid` and then navigates. The button calls `viewModel.submit`. Both members come from the form's generated `.form.dart`. The `setX` actions also update the text controllers, so validation sees what the journey typed. |
+| A `@FormView` whose ViewModel isn't named `<View>Model`, on a view that doesn't extend `StackedView` | Rename the ViewModel, or make the view `StackedView<TheViewModel>`, so the generator can find it and add the `setX` actions |
+| `setState` flags (loading, selected tab, expanded) | ViewModel fields and methods. Use `runBusyFuture` for loading. `IndexTrackingViewModel` already has the `setIndex` action and `currentIndex` state. |
+| `Navigator.of(context).push(...)` or `showDialog(context: ...)` | `NavigationService` or `RouterService`, and `DialogService` or `BottomSheetService`, called from the ViewModel |
+| Plugin or network calls in a view or ViewModel | A service with a fake |
+
+Before:
+
+```dart
+TextField(controller: emailController),
+ElevatedButton(
+  onPressed: () {
+    if (emailController.text.isEmpty) return;
+    viewModel.signIn(emailController.text);
+  },
+  child: const Text('Sign in'),
+),
+```
+
+After:
+
+```dart
+// View
+TextField(onChanged: viewModel.setEmail),
+if (viewModel.emailError != null) Text(viewModel.emailError!),
+ElevatedButton(onPressed: viewModel.submit, child: const Text('Sign in')),
+
+// ViewModel
+String _email = '';
+String? emailError;
+void setEmail(String value) => _email = value;
+Future<void> submit() async {
+  emailError = _email.isEmpty ? 'Enter your email.' : null;
+  rebuildUi();
+  if (emailError != null) return;
+  await runBusyFuture(_authService.signIn(_email));
+}
+```
+
+## Things that behave differently in journeys
+
+- **Public getters are read after every step.** Explore and journeys read every public getter to build the state. Keep getters cheap and free of side effects: no requests, analytics, logging, or `!` on values that may be null. A getter that throws shows as `{"\$threw": "..."}` and breaks nothing else. Mark getters agents shouldn't see with `@Hidden()`.
+- **`main()` doesn't run.** See step 5.
+- **Layout overflows fail journeys.** Journeys render with real fonts at the surface size in `test/harness.dart`. An overflow that only shows a yellow stripe in a debug run fails the journey. Fix the layout.
+- **Time is fake.** Delays, timers and animations cost nothing. A journey that waits on a real stream or socket never sees it complete, so fake that service.
+- **Network images** get a transparent placeholder.
+- **Tabs:** `setIndex` on an `IndexTrackingViewModel` only changes `currentIndex`. Many older apps switch tabs in their own method, such as `handleNavigation(int)`, which also drives a nested navigator. Call that method in journeys. Tabs inside a router v2 `TabsRouter` can't be switched by name yet, so add a ViewModel method that switches them.
+- **Nested screens:** a tab's or nested navigator's ViewModel usually shows up in `children` of the focused node, not as the focused node itself. Call its actions as `ChildViewModel.action`. Read its state from `currentNode().children`. `SKILL.md` has an example of an `until` that waits on a child.
+- **Public non-data fields** show up in state as `{"\$unsupported": ...}`. Make services private (`_api`) or mark the field `@Hidden()`. Loggers are left out automatically.
+- **Two new names** are exported from `package:stacked/stacked.dart`: `ViewModelRegistry` and `StackedFocus`. If the app declares classes with those names, add `hide ViewModelRegistry, StackedFocus` to its stacked imports.
+
+## Done
+
+- `lib/stacked.introspection.dart` is generated and committed.
+- `test/harness.dart` boots the app: explore prints the first screen with `"ok":true`.
+- Every service the driven screens use that touches the network or a plugin has a fake in a fixture set.
+- At least one journey covers the most important path, and `stacked test` passes.
+- `flutter test` passes for the whole project, and `flutter analyze` reports no new issues.
+
+After this, follow "Done means" in `AGENTS.md` for every change.

@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:stacked_cli/src/services/colorized_log_service.dart';
 import 'package:stacked_cli/src/services/config_service.dart';
 import 'package:stacked_cli/src/services/file_service.dart';
+import 'package:stacked_cli/src/services/flutter_test_service.dart';
 import 'package:stacked_cli/src/services/path_service.dart';
 import 'package:stacked_cli/src/services/posthog_service.dart';
 import 'package:stacked_cli/src/services/process_service.dart';
@@ -22,6 +23,7 @@ Future setupLocator() async {
   locator.registerLazySingleton(() => ProcessService());
   locator.registerLazySingleton(() => ConfigService());
   locator.registerLazySingleton(() => PubService());
+  locator.registerLazySingleton(() => FlutterTestService());
 
   final posthogService = PosthogService();
   await posthogService.init();
