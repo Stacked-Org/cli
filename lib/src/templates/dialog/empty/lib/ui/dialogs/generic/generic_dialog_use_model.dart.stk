@@ -13,10 +13,10 @@ class {{dialogName}} extends StackedView<{{dialogModelName}}> {
   final Function(DialogResponse) completer;
 
   const {{dialogName}}({
-    Key? key,
+    super.key,
     required this.request,
     required this.completer,
-  }) : super(key: key);
+  });
 
   @override
   Widget builder(

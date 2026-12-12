@@ -3110,10 +3110,10 @@ class {{dialogName}} extends StackedView<{{dialogModelName}}> {
   final Function(DialogResponse) completer;
 
   const {{dialogName}}({
-    Key? key,
+    super.key,
     required this.request,
     required this.completer,
-  }) : super(key: key);
+  });
 
   @override
   Widget builder(
@@ -3227,10 +3227,10 @@ class {{dialogName}} extends StatelessWidget {
   final Function(DialogResponse) completer;
 
   const {{dialogName}}({
-    Key? key,
+    super.key,
     required this.request,
     required this.completer,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3365,7 +3365,7 @@ import 'package:stacked/stacked.dart';
 import '{{viewModelFileName}}';
 
 class {{viewName}} extends StackedView<{{viewModelName}}> {
-  const {{viewName}}({Key? key}) : super(key: key);
+  const {{viewName}}({super.key});
 
   @override
   Widget builder(
@@ -3374,7 +3374,7 @@ class {{viewName}} extends StackedView<{{viewModelName}}> {
     Widget? child,
   ) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Container(
         padding: const EdgeInsets.only(left: 25.0, right: 25.0),
         child: const Center(child: Text("{{viewName}}")),
@@ -3403,14 +3403,14 @@ import 'package:stacked/stacked.dart';
 import '{{viewModelFileName}}';
 
 class {{viewName}} extends StatelessWidget {
-  const {{viewName}}({Key? key}) : super(key: key);
+  const {{viewName}}({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<{{viewModelName}}>.reactive(
       viewModelBuilder: () => {{viewModelName}}(),
       builder: (context, model, child) => Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         body: Container(
           padding: const EdgeInsets.only(left: 25.0, right: 25.0),
         ),
@@ -3691,10 +3691,10 @@ class {{sheetName}} extends StackedView<{{sheetModelName}}> {
   final Function(SheetResponse response)? completer;
   final SheetRequest request;
   const {{sheetName}}({
-    Key? key,
+    super.key,
     required this.completer,
     required this.request,
-  }) : super(key: key);
+  });
 
   @override
   Widget builder(
@@ -3758,10 +3758,10 @@ class {{sheetName}} extends StatelessWidget {
   final Function(SheetResponse response)? completer;
   final SheetRequest request;
   const {{sheetName}}({
-    Key? key,
+    super.key,
     required this.completer,
     required this.request,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

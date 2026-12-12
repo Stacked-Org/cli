@@ -7,10 +7,10 @@ class {{sheetName}} extends StatelessWidget {
   final Function(SheetResponse response)? completer;
   final SheetRequest request;
   const {{sheetName}}({
-    Key? key,
+    super.key,
     required this.completer,
     required this.request,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
