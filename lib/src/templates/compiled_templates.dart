@@ -2993,7 +2993,7 @@ const String kWidgetEmptyTemplateGenericUseModelPath =
     'lib/ui/widgets/common/generic/generic_use_model.dart.stk';
 
 const String kWidgetEmptyTemplateGenericUseModelContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{widgetModelFileName}}';
@@ -3025,7 +3025,7 @@ const String kWidgetEmptyTemplateGenericPath =
     'lib/ui/widgets/common/generic/generic.dart.stk';
 
 const String kWidgetEmptyTemplateGenericContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class {{widgetName}} extends StatelessWidget {
   const {{widgetName}}({super.key});
@@ -3095,7 +3095,7 @@ const String kDialogEmptyTemplateGenericDialogUseModelPath =
     'lib/ui/dialogs/generic/generic_dialog_use_model.dart.stk';
 
 const String kDialogEmptyTemplateGenericDialogUseModelContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked/stacked.dart';
@@ -3215,7 +3215,7 @@ const String kDialogEmptyTemplateGenericDialogPath =
     'lib/ui/dialogs/generic/generic_dialog.dart.stk';
 
 const String kDialogEmptyTemplateGenericDialogContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -3359,7 +3359,7 @@ const String kViewEmptyTemplateGenericViewPath =
     'lib/ui/views/generic/generic_view.dart.stk';
 
 const String kViewEmptyTemplateGenericViewContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
@@ -3397,7 +3397,7 @@ const String kViewEmptyTemplateGenericViewV1Path =
     'lib/ui/views/generic/generic_view_v1.dart.stk';
 
 const String kViewEmptyTemplateGenericViewV1Content = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
@@ -3464,7 +3464,7 @@ const String kViewWebTemplateGenericViewMobilePath =
     'lib/ui/views/generic/generic_view.mobile.dart.stk';
 
 const String kViewWebTemplateGenericViewMobileContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
@@ -3498,7 +3498,7 @@ const String kViewWebTemplateGenericViewTabletPath =
     'lib/ui/views/generic/generic_view.tablet.dart.stk';
 
 const String kViewWebTemplateGenericViewTabletContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
@@ -3532,7 +3532,7 @@ const String kViewWebTemplateGenericViewPath =
     'lib/ui/views/generic/generic_view.dart.stk';
 
 const String kViewWebTemplateGenericViewContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:stacked/stacked.dart';
 
@@ -3574,7 +3574,7 @@ const String kViewWebTemplateGenericViewDesktopPath =
     'lib/ui/views/generic/generic_view.desktop.dart.stk';
 
 const String kViewWebTemplateGenericViewDesktopContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
@@ -3679,7 +3679,7 @@ const String kBottomSheetEmptyTemplateGenericSheetUseModelPath =
     'lib/ui/bottom_sheets/generic/generic_sheet_use_model.dart.stk';
 
 const String kBottomSheetEmptyTemplateGenericSheetUseModelContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked/stacked.dart';
@@ -3749,7 +3749,7 @@ const String kBottomSheetEmptyTemplateGenericSheetPath =
     'lib/ui/bottom_sheets/generic/generic_sheet.dart.stk';
 
 const String kBottomSheetEmptyTemplateGenericSheetContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked_services/stacked_services.dart';
