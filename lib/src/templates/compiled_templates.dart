@@ -2993,7 +2993,7 @@ const String kWidgetEmptyTemplateGenericUseModelPath =
     'lib/ui/widgets/common/generic/generic_use_model.dart.stk';
 
 const String kWidgetEmptyTemplateGenericUseModelContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{widgetModelFileName}}';
@@ -3025,7 +3025,7 @@ const String kWidgetEmptyTemplateGenericPath =
     'lib/ui/widgets/common/generic/generic.dart.stk';
 
 const String kWidgetEmptyTemplateGenericContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class {{widgetName}} extends StatelessWidget {
   const {{widgetName}}({super.key});
@@ -3095,7 +3095,7 @@ const String kDialogEmptyTemplateGenericDialogUseModelPath =
     'lib/ui/dialogs/generic/generic_dialog_use_model.dart.stk';
 
 const String kDialogEmptyTemplateGenericDialogUseModelContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked/stacked.dart';
@@ -3110,10 +3110,10 @@ class {{dialogName}} extends StackedView<{{dialogModelName}}> {
   final Function(DialogResponse) completer;
 
   const {{dialogName}}({
-    Key? key,
+    super.key,
     required this.request,
     required this.completer,
-  }) : super(key: key);
+  });
 
   @override
   Widget builder(
@@ -3215,7 +3215,7 @@ const String kDialogEmptyTemplateGenericDialogPath =
     'lib/ui/dialogs/generic/generic_dialog.dart.stk';
 
 const String kDialogEmptyTemplateGenericDialogContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -3227,10 +3227,10 @@ class {{dialogName}} extends StatelessWidget {
   final Function(DialogResponse) completer;
 
   const {{dialogName}}({
-    Key? key,
+    super.key,
     required this.request,
     required this.completer,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3359,13 +3359,13 @@ const String kViewEmptyTemplateGenericViewPath =
     'lib/ui/views/generic/generic_view.dart.stk';
 
 const String kViewEmptyTemplateGenericViewContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
 
 class {{viewName}} extends StackedView<{{viewModelName}}> {
-  const {{viewName}}({Key? key}) : super(key: key);
+  const {{viewName}}({super.key});
 
   @override
   Widget builder(
@@ -3374,7 +3374,7 @@ class {{viewName}} extends StackedView<{{viewModelName}}> {
     Widget? child,
   ) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Container(
         padding: const EdgeInsets.only(left: 25.0, right: 25.0),
         child: const Center(child: Text("{{viewName}}")),
@@ -3397,20 +3397,20 @@ const String kViewEmptyTemplateGenericViewV1Path =
     'lib/ui/views/generic/generic_view_v1.dart.stk';
 
 const String kViewEmptyTemplateGenericViewV1Content = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
 
 class {{viewName}} extends StatelessWidget {
-  const {{viewName}}({Key? key}) : super(key: key);
+  const {{viewName}}({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<{{viewModelName}}>.reactive(
       viewModelBuilder: () => {{viewModelName}}(),
       builder: (context, model, child) => Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         body: Container(
           padding: const EdgeInsets.only(left: 25.0, right: 25.0),
         ),
@@ -3464,7 +3464,7 @@ const String kViewWebTemplateGenericViewMobilePath =
     'lib/ui/views/generic/generic_view.mobile.dart.stk';
 
 const String kViewWebTemplateGenericViewMobileContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
@@ -3498,7 +3498,7 @@ const String kViewWebTemplateGenericViewTabletPath =
     'lib/ui/views/generic/generic_view.tablet.dart.stk';
 
 const String kViewWebTemplateGenericViewTabletContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
@@ -3532,7 +3532,7 @@ const String kViewWebTemplateGenericViewPath =
     'lib/ui/views/generic/generic_view.dart.stk';
 
 const String kViewWebTemplateGenericViewContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:stacked/stacked.dart';
 
@@ -3574,7 +3574,7 @@ const String kViewWebTemplateGenericViewDesktopPath =
     'lib/ui/views/generic/generic_view.desktop.dart.stk';
 
 const String kViewWebTemplateGenericViewDesktopContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 import '{{viewModelFileName}}';
@@ -3679,7 +3679,7 @@ const String kBottomSheetEmptyTemplateGenericSheetUseModelPath =
     'lib/ui/bottom_sheets/generic/generic_sheet_use_model.dart.stk';
 
 const String kBottomSheetEmptyTemplateGenericSheetUseModelContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked/stacked.dart';
@@ -3691,10 +3691,10 @@ class {{sheetName}} extends StackedView<{{sheetModelName}}> {
   final Function(SheetResponse response)? completer;
   final SheetRequest request;
   const {{sheetName}}({
-    Key? key,
+    super.key,
     required this.completer,
     required this.request,
-  }) : super(key: key);
+  });
 
   @override
   Widget builder(
@@ -3749,7 +3749,7 @@ const String kBottomSheetEmptyTemplateGenericSheetPath =
     'lib/ui/bottom_sheets/generic/generic_sheet.dart.stk';
 
 const String kBottomSheetEmptyTemplateGenericSheetContent = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -3758,10 +3758,10 @@ class {{sheetName}} extends StatelessWidget {
   final Function(SheetResponse response)? completer;
   final SheetRequest request;
   const {{sheetName}}({
-    Key? key,
+    super.key,
     required this.completer,
     required this.request,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

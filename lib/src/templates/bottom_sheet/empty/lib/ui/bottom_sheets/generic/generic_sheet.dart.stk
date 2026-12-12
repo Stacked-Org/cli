@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:{{packageName}}/ui/common/app_colors.dart';
 import 'package:{{packageName}}/ui/common/ui_helpers.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -7,10 +7,10 @@ class {{sheetName}} extends StatelessWidget {
   final Function(SheetResponse response)? completer;
   final SheetRequest request;
   const {{sheetName}}({
-    Key? key,
+    super.key,
     required this.completer,
     required this.request,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
